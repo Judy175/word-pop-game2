@@ -3,955 +3,487 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>单词消消乐（离线）</title>
+  <title>单词消消乐</title>
   <style>
     :root{
-      --bg: #fff5bf;
-      --panel: rgba(255,255,255,.65);
-      --shadow2: rgba(0,0,0,.10);
-      --text: #1f2937;
-      --dark: #111827;
+      --bg:#fff3b0;
+      --card:#ffffffcc;
+      --text:#1d1d1f;
+      --muted:#666;
+      --shadow: 0 10px 25px rgba(0,0,0,.12);
     }
-
-    *{ box-sizing:border-box; }
+    *{box-sizing:border-box}
     body{
       margin:0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
-      background: radial-gradient(circle at 20% 10%, rgba(255,255,255,.7), transparent 45%),
-                  radial-gradient(circle at 85% 25%, rgba(255,255,255,.55), transparent 40%),
-                  radial-gradient(circle at 30% 85%, rgba(255,255,255,.6), transparent 45%),
-                  var(--bg);
+      font-family: ui-sans-serif, system-ui, -apple-system, "PingFang SC","Microsoft YaHei", Arial;
+      background: var(--bg);
       color: var(--text);
       min-height:100vh;
       display:flex;
       flex-direction:column;
       align-items:center;
-      padding: 22px 16px 28px;
     }
-
+    header{
+      width:100%;
+      padding:20px 16px 10px;
+      text-align:center;
+    }
     h1{
-      margin: 6px 0 10px;
-      font-size: clamp(34px, 4vw, 52px);
-      letter-spacing: 2px;
-      font-weight: 900;
-      text-shadow: 0 2px 0 rgba(255,255,255,.7);
+      margin:0;
+      font-size:40px;
+      font-weight:900;
+      letter-spacing:1px;
     }
-
-    .topbar{
-      width:min(1200px, 100%);
+    .sub{
+      margin-top:8px;
+      font-size:14px;
+      color:var(--muted);
       display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:10px;
-      margin-bottom: 12px;
-      padding: 10px 12px;
-      background: var(--panel);
-      border-radius: 16px;
-      box-shadow: 0 10px 24px var(--shadow2);
-      backdrop-filter: blur(6px);
-      flex-wrap: wrap;
-    }
-
-    .status{
-      display:flex;
+      justify-content:center;
+      gap:14px;
       flex-wrap:wrap;
-      gap:10px 10px;
-      align-items:center;
-      font-weight: 900;
-      font-size: 16px;
     }
     .pill{
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(255,255,255,.75);
-      box-shadow: 0 6px 14px rgba(0,0,0,.08);
-      border: 1px solid rgba(0,0,0,.06);
-      white-space: nowrap;
+      background: #ffffffa8;
+      border:1px solid rgba(0,0,0,.08);
+      border-radius:999px;
+      padding:6px 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,.06);
+      font-weight:700;
     }
-
-    .btnrow{
-      display:flex;
-      gap:10px;
-      align-items:center;
-      flex-wrap: wrap;
+    .wrap{
+      width:min(1100px, 96vw);
+      background: var(--card);
+      border:1px solid rgba(0,0,0,.08);
+      border-radius:22px;
+      box-shadow: var(--shadow);
+      padding:16px 16px 18px;
+      margin:10px 0 18px;
     }
-
-    .btn{
-      cursor:pointer;
-      border:none;
-      border-radius: 14px;
-      padding: 10px 14px;
-      font-weight: 900;
-      font-size: 15px;
-      background: var(--dark);
-      color:#fff;
-      box-shadow: 0 10px 20px rgba(0,0,0,.18);
-      transition: transform .08s ease, filter .08s ease, opacity .12s ease;
-      user-select:none;
-    }
-    .btn:active{ transform: translateY(1px) scale(.99); filter: brightness(.98); }
-    .btn:disabled{ opacity:.55; cursor:not-allowed; }
-    .btn.secondary{
-      background: rgba(255,255,255,.85);
-      color: var(--dark);
-      border: 1px solid rgba(0,0,0,.12);
-    }
-    .btn.warn{
-      background: #b91c1c;
-    }
-
-    .board-wrap{
-      width:min(1200px, 100%);
-      background: rgba(255,255,255,.55);
-      border: 1px solid rgba(0,0,0,.08);
-      border-radius: 22px;
-      padding: 16px 16px 18px;
-      box-shadow: 0 16px 30px rgba(0,0,0,.12);
-      backdrop-filter: blur(6px);
-    }
-
     .grid{
       display:grid;
       grid-template-columns: repeat(6, 1fr);
-      gap: 16px;
-      padding: 10px;
-      align-items: stretch;
+      gap:14px;
+      padding:12px;
+      user-select:none;
     }
-
     .bubble{
       position:relative;
-      width: 100%;
+      width:100%;
       aspect-ratio: 1 / 1;
-      border-radius: 999px;
+      border-radius:50%;
+      border: 1px solid rgba(0,0,0,.10);
+      cursor:pointer;
       display:flex;
       align-items:center;
       justify-content:center;
       text-align:center;
-      padding: 10px;
-      cursor:pointer;
-      user-select:none;
-      box-shadow:
-        0 18px 26px rgba(0,0,0,.18),
-        0 6px 0 rgba(0,0,0,.10),
-        inset 0 10px 18px rgba(255,255,255,.45),
-        inset 0 -10px 18px rgba(0,0,0,.10);
-      border: 2px solid rgba(255,255,255,.45);
+      padding:14px;
+      font-size:22px;
+      font-weight:900;
+      line-height:1.15;
+      color:#0f172a;
       transform: translateZ(0);
-      transition: transform .12s ease, filter .12s ease, box-shadow .12s ease, outline .12s ease;
+      box-shadow:
+        inset 10px 10px 18px rgba(255,255,255,.65),
+        inset -10px -10px 20px rgba(0,0,0,.12),
+        0 10px 22px rgba(0,0,0,.12);
+      transition: transform .12s ease, box-shadow .12s ease, filter .12s ease, opacity .2s ease;
       overflow:hidden;
     }
-
+    .bubble:active{ transform: scale(.98); }
     .bubble::before{
       content:"";
       position:absolute;
-      inset: 10% 10% auto auto;
-      width: 36%;
-      height: 36%;
+      top:14%;
+      left:18%;
+      width:34%;
+      height:22%;
       border-radius: 999px;
-      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(255,255,255,.2) 55%, transparent 70%);
-      opacity: .9;
+      background: rgba(255,255,255,.75);
+      filter: blur(.2px);
+      transform: rotate(-18deg);
       pointer-events:none;
     }
-
-    .bubble::after{
-      content:"";
-      position:absolute;
-      inset: 0;
-      border-radius: 999px;
-      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), transparent 55%);
-      pointer-events:none;
-      mix-blend-mode: screen;
-    }
-
-    .bubble:hover{
-      transform: translateY(-2px);
-      filter: brightness(1.03);
-    }
-
-    .bubble.selected{
-      outline: 6px solid rgba(17,24,39,.18);
+    .bubble.highlight{
+      outline: 4px solid rgba(255,255,255,.9);
       box-shadow:
-        0 22px 34px rgba(0,0,0,.22),
-        0 8px 0 rgba(0,0,0,.12),
-        inset 0 10px 18px rgba(255,255,255,.50),
-        inset 0 -10px 18px rgba(0,0,0,.10);
-      transform: translateY(-3px) scale(1.02);
+        inset 10px 10px 18px rgba(255,255,255,.7),
+        inset -10px -10px 20px rgba(0,0,0,.12),
+        0 14px 28px rgba(0,0,0,.18);
+      filter: saturate(1.15) brightness(1.05);
+      transform: translateY(-2px);
     }
-
-    .bubble.hint{
-      outline: 6px solid rgba(16,185,129,.25);
-      transform: translateY(-3px) scale(1.03);
-      filter: brightness(1.06);
-    }
-
     .bubble.matched{
-      visibility:hidden;
+      opacity:0;
       pointer-events:none;
+      transform: scale(.85);
     }
-
-    .bubble span{
-      position:relative;
-      z-index:1;
-      font-weight: 900;
-      font-size: clamp(18px, 1.8vw, 26px);
-      line-height: 1.12;
-      text-shadow: 0 1px 0 rgba(255,255,255,.35);
-      color: rgba(0,0,0,.80);
-      word-break: break-word;
-    }
-
-    .overlay{
-      margin-top: 12px;
-      padding: 14px 14px;
-      border-radius: 18px;
-      background: rgba(255,255,255,.78);
-      border: 1px solid rgba(0,0,0,.08);
-      box-shadow: 0 12px 24px rgba(0,0,0,.10);
+    .controls{
       display:flex;
-      flex-wrap:wrap;
+      gap:10px;
+      justify-content:center;
       align-items:center;
-      justify-content:space-between;
-      gap: 12px;
+      flex-wrap:wrap;
+      margin-top:6px;
     }
-
+    button{
+      border:none;
+      background:#0ea5e9;
+      color:white;
+      font-weight:900;
+      padding:10px 14px;
+      border-radius:14px;
+      cursor:pointer;
+      box-shadow: 0 10px 18px rgba(14,165,233,.25);
+      transition: transform .1s ease, filter .1s ease;
+    }
+    button:hover{ filter: brightness(1.05); }
+    button:active{ transform: scale(.98); }
+    .btn2{ background:#111827; box-shadow: 0 10px 18px rgba(17,24,39,.18); }
     .msg{
-      font-size: 17px;
-      font-weight: 900;
+      text-align:center;
+      font-weight:900;
+      font-size:22px;
+      margin:10px 0 0;
     }
-    .hintText{
-      font-size: 14px;
-      opacity: .85;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .result{
-      margin-top: 10px;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: rgba(255,255,255,.88);
-      border: 1px solid rgba(0,0,0,.08);
-      box-shadow: 0 10px 20px rgba(0,0,0,.10);
-      display:none;
-    }
-    .result.show{ display:block; }
-    .stars{
-      font-size: 26px;
-      letter-spacing: 2px;
-      margin: 6px 0 8px;
-    }
-    .resultLine{
-      font-weight: 900;
-      margin: 4px 0;
+    .small{
+      text-align:center;
+      color:var(--muted);
+      font-size:13px;
+      margin-top:6px;
     }
 
-    @media (max-width: 820px){
+    /* 手机适配：仍保持泡泡够大 */
+    @media (max-width: 860px){
+      h1{ font-size:34px; }
       .grid{ grid-template-columns: repeat(3, 1fr); }
-      /* 手机上自动3列更好点；若你坚持手机也必须6列，删掉这段媒体查询 */
+      .bubble{ font-size:20px; }
     }
   </style>
 </head>
-
 <body>
-  <h1>单词消消乐</h1>
-
-  <div class="topbar">
-    <div class="status">
-      <div class="pill" id="levelPill">等级：1（Cambridge 1）</div>
-      <div class="pill" id="themePill">主题：Food 食物</div>
-      <div class="pill" id="roundPill">关卡：1</div>
-      <div class="pill" id="timePill">用时：0.0s</div>
-      <div class="pill" id="leftPill">剩余泡泡：18</div>
-      <div class="pill" id="scorePill">得分：0</div>
-      <div class="pill" id="comboPill">连击：0</div>
-      <div class="pill" id="errorPill">错误：0</div>
-      <div class="pill" id="hintPill">提示：0</div>
+  <header>
+    <h1>单词消消乐</h1>
+    <div class="sub">
+      <span class="pill" id="levelInfo">关卡：1</span>
+      <span class="pill" id="timer">用时：0.0s</span>
+      <span class="pill" id="progress">词库进度：0%</span>
     </div>
+  </header>
 
-    <div class="btnrow">
-      <button class="btn secondary" id="speakToggleBtn" title="有些浏览器需要先点击页面才能朗读">朗读：开</button>
-      <button class="btn warn" id="hintBtn" title="先选中一个泡泡再点提示（扣分并清空连击）">提示（-30分）</button>
-      <button class="btn secondary" id="restartBtn">重新开始</button>
-      <button class="btn" id="nextBtn" disabled>继续挑战</button>
-    </div>
-  </div>
-
-  <div class="board-wrap">
+  <div class="wrap">
     <div class="grid" id="grid"></div>
-
-    <div class="overlay">
-      <div>
-        <div class="msg" id="msg">点击一个泡泡会朗读；连续点击两个泡泡尝试配对。</div>
-        <div class="hintText">规则：英文 ↔ 中文含义一致即配对成功；连击越高，得分越多。</div>
-      </div>
-    </div>
-
-    <div class="result" id="resultBox">
-      <div class="msg">🎉 恭喜你挑战成功！</div>
-      <div class="stars" id="starsLine">⭐⭐⭐</div>
-      <div class="resultLine" id="resultStats1"></div>
-      <div class="resultLine" id="resultStats2"></div>
-      <div class="resultLine" id="resultStats3"></div>
+    <div class="msg" id="msg"></div>
+    <div class="small">玩法：点击两个泡泡配对中英含义。点一个泡泡会朗读它的内容。配对成功有清脆提示音，失败有低沉提示音。</div>
+    <div class="controls">
+      <button id="nextBtn">继续挑战</button>
+      <button class="btn2" id="restartBtn">重新开始（清空进度）</button>
     </div>
   </div>
 
-  <script>
-    /***********************
-     * 主题定义（会轮换）
-     ***********************/
-    const THEMES = [
-      { id:"food",   zh:"食物",     en:"Food" },
-      { id:"animals",zh:"动物",     en:"Animals" },
-      { id:"school", zh:"学校",     en:"School" },
-      { id:"home",   zh:"家庭/家",  en:"Home" },
-      { id:"weather",zh:"天气",     en:"Weather" },
-      { id:"places", zh:"地点",     en:"Places" },
-      { id:"actions",zh:"动作",     en:"Actions" },
-      { id:"feelings",zh:"感受",    en:"Feelings" },
-      { id:"travel", zh:"旅行",     en:"Travel" },
-    ];
+<script>
+/** -----------------------------
+ *  词库：少儿剑桥英语 1-3 级风格（示例扩充版）
+ *  你还想更大词库：继续往下加即可（en/zh/level）
+ * ----------------------------- */
+const WORDS = [
+  // Level 1（更基础）
+  {en:"apple", zh:"苹果", level:1},{en:"banana", zh:"香蕉", level:1},{en:"pear", zh:"梨", level:1},{en:"orange", zh:"橙子", level:1},
+  {en:"milk", zh:"牛奶", level:1},{en:"water", zh:"水", level:1},{en:"bread", zh:"面包", level:1},{en:"cake", zh:"蛋糕", level:1},
+  {en:"egg", zh:"鸡蛋", level:1},{en:"rice", zh:"米饭", level:1},{en:"fish", zh:"鱼", level:1},{en:"meat", zh:"肉", level:1},
+  {en:"cat", zh:"猫", level:1},{en:"dog", zh:"狗", level:1},{en:"bird", zh:"鸟", level:1},{en:"duck", zh:"鸭子", level:1},
+  {en:"cow", zh:"奶牛", level:1},{en:"pig", zh:"猪", level:1},{en:"horse", zh:"马", level:1},{en:"frog", zh:"青蛙", level:1},
+  {en:"red", zh:"红色", level:1},{en:"blue", zh:"蓝色", level:1},{en:"green", zh:"绿色", level:1},{en:"yellow", zh:"黄色", level:1},
+  {en:"black", zh:"黑色", level:1},{en:"white", zh:"白色", level:1},{en:"big", zh:"大的", level:1},{en:"small", zh:"小的", level:1},
+  {en:"happy", zh:"开心的", level:1},{en:"sad", zh:"难过的", level:1},{en:"hot", zh:"热的", level:1},{en:"cold", zh:"冷的", level:1},
+  {en:"sun", zh:"太阳", level:1},{en:"moon", zh:"月亮", level:1},{en:"star", zh:"星星", level:1},{en:"rain", zh:"雨", level:1},
+  {en:"book", zh:"书", level:1},{en:"pen", zh:"钢笔", level:1},{en:"pencil", zh:"铅笔", level:1},{en:"bag", zh:"书包", level:1},
+  {en:"desk", zh:"书桌", level:1},{en:"chair", zh:"椅子", level:1},{en:"teacher", zh:"老师", level:1},{en:"student", zh:"学生", level:1},
+  {en:"mom", zh:"妈妈", level:1},{en:"dad", zh:"爸爸", level:1},{en:"brother", zh:"哥哥/弟弟", level:1},{en:"sister", zh:"姐姐/妹妹", level:1},
+  {en:"nose", zh:"鼻子", level:1},{en:"eye", zh:"眼睛", level:1},{en:"ear", zh:"耳朵", level:1},{en:"mouth", zh:"嘴巴", level:1},
+  {en:"hand", zh:"手", level:1},{en:"foot", zh:"脚", level:1},{en:"head", zh:"头", level:1},{en:"hair", zh:"头发", level:1},
 
-    /***********************
-     * 词库：Cambridge 少儿英语 1-3 级（按主题分类）
-     * 每条是一个“概念”，每关抽9个概念 -> 18泡泡（英文+中文）
-     ***********************/
-    const WORD_BANK = [
-      // Level 1
-      { level:1, theme:"food",    en:"apple", zh:"苹果" },
-      { level:1, theme:"food",    en:"banana", zh:"香蕉" },
-      { level:1, theme:"food",    en:"milk", zh:"牛奶" },
-      { level:1, theme:"food",    en:"bread", zh:"面包" },
-      { level:1, theme:"food",    en:"egg", zh:"鸡蛋" },
-      { level:1, theme:"food",    en:"cake", zh:"蛋糕" },
-      { level:1, theme:"food",    en:"water", zh:"水" },
-      { level:1, theme:"food",    en:"rice", zh:"米饭" },
+  // Level 2（更常用场景词）
+  {en:"breakfast", zh:"早餐", level:2},{en:"lunch", zh:"午餐", level:2},{en:"dinner", zh:"晚餐", level:2},{en:"snack", zh:"零食", level:2},
+  {en:"kitchen", zh:"厨房", level:2},{en:"bathroom", zh:"浴室", level:2},{en:"bedroom", zh:"卧室", level:2},{en:"living room", zh:"客厅", level:2},
+  {en:"window", zh:"窗户", level:2},{en:"door", zh:"门", level:2},{en:"mirror", zh:"镜子", level:2},{en:"towel", zh:"毛巾", level:2},
+  {en:"school", zh:"学校", level:2},{en:"library", zh:"图书馆", level:2},{en:"playground", zh:"操场", level:2},{en:"classroom", zh:"教室", level:2},
+  {en:"bus", zh:"公交车", level:2},{en:"train", zh:"火车", level:2},{en:"bicycle", zh:"自行车", level:2},{en:"ticket", zh:"票", level:2},
+  {en:"park", zh:"公园", level:2},{en:"zoo", zh:"动物园", level:2},{en:"museum", zh:"博物馆", level:2},{en:"cinema", zh:"电影院", level:2},
+  {en:"doctor", zh:"医生", level:2},{en:"nurse", zh:"护士", level:2},{en:"hospital", zh:"医院", level:2},{en:"medicine", zh:"药", level:2},
+  {en:"strong", zh:"强壮的", level:2},{en:"tired", zh:"疲惫的", level:2},{en:"hungry", zh:"饿的", level:2},{en:"thirsty", zh:"渴的", level:2},
+  {en:"cloudy", zh:"多云的", level:2},{en:"windy", zh:"有风的", level:2},{en:"snowy", zh:"下雪的", level:2},{en:"stormy", zh:"暴风雨的", level:2},
+  {en:"Monday", zh:"星期一", level:2},{en:"Tuesday", zh:"星期二", level:2},{en:"Wednesday", zh:"星期三", level:2},{en:"Thursday", zh:"星期四", level:2},
+  {en:"Friday", zh:"星期五", level:2},{en:"Saturday", zh:"星期六", level:2},{en:"Sunday", zh:"星期日", level:2},{en:"today", zh:"今天", level:2},
 
-      { level:1, theme:"animals", en:"cat", zh:"猫" },
-      { level:1, theme:"animals", en:"dog", zh:"狗" },
-      { level:1, theme:"animals", en:"fish", zh:"鱼" },
-      { level:1, theme:"animals", en:"bird", zh:"鸟" },
+  // Level 3（更难一些：描述/抽象/校园学习）
+  {en:"important", zh:"重要的", level:3},{en:"different", zh:"不同的", level:3},{en:"careful", zh:"小心的", level:3},{en:"dangerous", zh:"危险的", level:3},
+  {en:"interesting", zh:"有趣的", level:3},{en:"boring", zh:"无聊的", level:3},{en:"excited", zh:"兴奋的", level:3},{en:"worried", zh:"担心的", level:3},
+  {en:"practice", zh:"练习", level:3},{en:"improve", zh:"提高", level:3},{en:"exercise", zh:"锻炼/练习", level:3},{en:"competition", zh:"比赛", level:3},
+  {en:"problem", zh:"问题", level:3},{en:"solution", zh:"解决办法", level:3},{en:"answer", zh:"答案", level:3},{en:"question", zh:"问题/提问", level:3},
+  {en:"holiday", zh:"假期", level:3},{en:"travel", zh:"旅行", level:3},{en:"prepare", zh:"准备", level:3},{en:"finish", zh:"完成", level:3},
+  {en:"together", zh:"一起", level:3},{en:"usually", zh:"通常", level:3},{en:"sometimes", zh:"有时", level:3},{en:"always", zh:"总是", level:3},
+  {en:"already", zh:"已经", level:3},{en:"still", zh:"仍然", level:3},{en:"almost", zh:"几乎", level:3},{en:"finally", zh:"终于", level:3},
+  {en:"because", zh:"因为", level:3},{en:"before", zh:"在…之前", level:3},{en:"after", zh:"在…之后", level:3},{en:"during", zh:"在…期间", level:3},
+  {en:"environment", zh:"环境", level:3},{en:"recycle", zh:"回收利用", level:3},{en:"protect", zh:"保护", level:3},{en:"pollution", zh:"污染", level:3},
+];
 
-      { level:1, theme:"school",  en:"book", zh:"书" },
-      { level:1, theme:"school",  en:"pen", zh:"钢笔" },
-      { level:1, theme:"school",  en:"pencil", zh:"铅笔" },
+// 每关 9 对（18 个泡泡）
+const PAIRS_PER_LEVEL = 9;
 
-      { level:1, theme:"home",    en:"chair", zh:"椅子" },
-      { level:1, theme:"home",    en:"table", zh:"桌子" },
-      { level:1, theme:"home",    en:"door", zh:"门" },
-      { level:1, theme:"home",    en:"window", zh:"窗户" },
+// 关卡递进策略：前 6 关只用 L1；7-15 混入 L2；16+ 混入 L3
+function allowedLevelsForStage(stage){
+  if(stage <= 6) return [1];
+  if(stage <= 15) return [1,2];
+  return [1,2,3];
+}
 
-      { level:1, theme:"places",  en:"park", zh:"公园" },
-      { level:1, theme:"places",  en:"shop", zh:"商店" },
+const gridEl = document.getElementById('grid');
+const msgEl = document.getElementById('msg');
+const levelInfoEl = document.getElementById('levelInfo');
+const timerEl = document.getElementById('timer');
+const progressEl = document.getElementById('progress');
+const nextBtn = document.getElementById('nextBtn');
+const restartBtn = document.getElementById('restartBtn');
 
-      { level:1, theme:"actions", en:"run", zh:"跑" },
-      { level:1, theme:"actions", en:"jump", zh:"跳" },
-      { level:1, theme:"actions", en:"read", zh:"读" },
-      { level:1, theme:"actions", en:"write", zh:"写" },
+let stage = 1;
+let usedWordKeys = new Set(); // 跨关不重复的“单词对”标识：en|zh
+let currentCards = [];
+let firstPick = null;
+let lock = false;
 
-      { level:1, theme:"feelings", en:"happy", zh:"开心" },
-      { level:1, theme:"feelings", en:"sad", zh:"难过" },
+let startTime = 0;
+let timerId = null;
 
-      { level:1, theme:"weather", en:"sunny", zh:"晴朗的" },
-      { level:1, theme:"weather", en:"rainy", zh:"下雨的" },
+function keyOfWord(w){ return `${w.en}||${w.zh}`; }
 
-      // Level 2
-      { level:2, theme:"food", en:"breakfast", zh:"早餐" },
-      { level:2, theme:"food", en:"lunch", zh:"午餐" },
-      { level:2, theme:"food", en:"dinner", zh:"晚餐" },
-      { level:2, theme:"food", en:"juice", zh:"果汁" },
-      { level:2, theme:"food", en:"sandwich", zh:"三明治" },
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
 
-      { level:2, theme:"home", en:"kitchen", zh:"厨房" },
-      { level:2, theme:"home", en:"bathroom", zh:"浴室" },
-      { level:2, theme:"home", en:"bedroom", zh:"卧室" },
-      { level:2, theme:"home", en:"garden", zh:"花园" },
+function randomBubbleColor(){
+  const h = Math.floor(Math.random()*360);
+  const s = 82 + Math.floor(Math.random()*10);
+  const l = 62 + Math.floor(Math.random()*8);
+  return `hsl(${h} ${s}% ${l}%)`;
+}
 
-      { level:2, theme:"school", en:"teacher", zh:"老师" },
-      { level:2, theme:"school", en:"student", zh:"学生" },
-      { level:2, theme:"school", en:"homework", zh:"作业" },
-      { level:2, theme:"school", en:"picture", zh:"图片" },
+// 朗读：英文用 en-US，中文用 zh-CN
+function speak(text){
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const hasChinese = /[\u4e00-\u9fa5]/.test(text);
+    u.lang = hasChinese ? "zh-CN" : "en-US";
+    u.rate = 0.95;
+    u.pitch = 1.0;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
 
-      { level:2, theme:"places", en:"library", zh:"图书馆" },
-      { level:2, theme:"places", en:"hospital", zh:"医院" },
-      { level:2, theme:"places", en:"station", zh:"车站" },
-      { level:2, theme:"places", en:"supermarket", zh:"超市" },
+// WebAudio 音效
+let audioCtx = null;
+function beep(type){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.connect(g);
+    g.connect(audioCtx.destination);
 
-      { level:2, theme:"actions", en:"swimming", zh:"游泳" },
-      { level:2, theme:"actions", en:"drawing", zh:"画画" },
-      { level:2, theme:"actions", en:"reading", zh:"阅读" },
-      { level:2, theme:"actions", en:"listening", zh:"听" },
-
-      { level:2, theme:"weather", en:"cloudy", zh:"多云" },
-      { level:2, theme:"weather", en:"windy", zh:"有风的" },
-      { level:2, theme:"weather", en:"snowy", zh:"下雪的" },
-
-      { level:2, theme:"animals", en:"rabbit", zh:"兔子" },
-      { level:2, theme:"animals", en:"horse", zh:"马" },
-      { level:2, theme:"animals", en:"duck", zh:"鸭子" },
-
-      { level:2, theme:"feelings", en:"hungry", zh:"饿的" },
-      { level:2, theme:"feelings", en:"tired", zh:"累的" },
-
-      // Level 3
-      { level:3, theme:"travel", en:"travelling", zh:"旅行" },
-      { level:3, theme:"travel", en:"holiday", zh:"假期" },
-      { level:3, theme:"travel", en:"ticket", zh:"票" },
-      { level:3, theme:"travel", en:"direction", zh:"方向" },
-
-      { level:3, theme:"places", en:"museum", zh:"博物馆" },
-      { level:3, theme:"places", en:"restaurant", zh:"餐厅" },
-      { level:3, theme:"places", en:"bridge", zh:"桥" },
-
-      { level:3, theme:"animals", en:"dolphin", zh:"海豚" },
-      { level:3, theme:"animals", en:"tiger", zh:"老虎" },
-
-      { level:3, theme:"weather", en:"stormy", zh:"暴风雨的" },
-
-      { level:3, theme:"actions", en:"remember", zh:"记得" },
-      { level:3, theme:"actions", en:"forget", zh:"忘记" },
-      { level:3, theme:"actions", en:"invite", zh:"邀请" },
-      { level:3, theme:"actions", en:"decide", zh:"决定" },
-      { level:3, theme:"actions", en:"practice", zh:"练习" },
-
-      { level:3, theme:"feelings", en:"excited", zh:"兴奋的" },
-      { level:3, theme:"feelings", en:"surprised", zh:"惊讶的" },
-
-      { level:3, theme:"school", en:"question", zh:"问题" },
-      { level:3, theme:"school", en:"answer", zh:"回答" },
-
-      { level:3, theme:"food", en:"delicious", zh:"美味的" },
-      { level:3, theme:"food", en:"customer", zh:"顾客" },
-
-      { level:3, theme:"travel", en:"adventure", zh:"冒险" },
-      { level:3, theme:"travel", en:"island", zh:"岛" },
-      { level:3, theme:"travel", en:"mountain", zh:"山" },
-      { level:3, theme:"travel", en:"forest", zh:"森林" },
-      { level:3, theme:"travel", en:"river", zh:"河流" },
-
-      { level:3, theme:"feelings", en:"important", zh:"重要的" },
-      { level:3, theme:"feelings", en:"different", zh:"不同的" },
-      { level:3, theme:"feelings", en:"dangerous", zh:"危险的" },
-      { level:3, theme:"feelings", en:"careful", zh:"小心的" },
-    ];
-
-    /***********************
-     * 游戏配置
-     ***********************/
-    const PAIRS_PER_ROUND = 9; // 9对 => 18泡泡（6x3）
-    const ROWS = 3;
-    const COLS = 6;
-
-    // 状态
-    let currentLevel = 1;
-    let round = 1;
-    let themeIndex = 0;
-
-    // 用于“与上一关不重复”：按等级分别记录（更贴合孩子学习）
-    let usedKeysByLevel = {
-      1: new Set(),
-      2: new Set(),
-      3: new Set(),
-    };
-
-    let items = [];
-    let bubbles = [];
-    let firstPick = null;
-    let lock = false;
-
-    // 计时
-    let t0 = 0;
-    let timer = null;
-    let elapsed = 0;
-
-    // 朗读
-    let speakEnabled = true;
-
-    // 计分/统计
-    let score = 0;
-    let combo = 0;
-    let errors = 0;
-    let hintsUsed = 0;
-    let roundCleared = false;
-
-    // DOM
-    const gridEl = document.getElementById("grid");
-    const msgEl = document.getElementById("msg");
-    const levelPill = document.getElementById("levelPill");
-    const themePill = document.getElementById("themePill");
-    const roundPill = document.getElementById("roundPill");
-    const timePill = document.getElementById("timePill");
-    const leftPill = document.getElementById("leftPill");
-    const scorePill = document.getElementById("scorePill");
-    const comboPill = document.getElementById("comboPill");
-    const errorPill = document.getElementById("errorPill");
-    const hintPill = document.getElementById("hintPill");
-
-    const nextBtn = document.getElementById("nextBtn");
-    const restartBtn = document.getElementById("restartBtn");
-    const speakToggleBtn = document.getElementById("speakToggleBtn");
-    const hintBtn = document.getElementById("hintBtn");
-
-    const resultBox = document.getElementById("resultBox");
-    const starsLine = document.getElementById("starsLine");
-    const resultStats1 = document.getElementById("resultStats1");
-    const resultStats2 = document.getElementById("resultStats2");
-    const resultStats3 = document.getElementById("resultStats3");
-
-    /***********************
-     * 工具：随机 & 洗牌
-     ***********************/
-    function randInt(min, max){
-      return Math.floor(Math.random() * (max - min + 1)) + min;
+    if(type === "success"){
+      o.type = "sine";
+      o.frequency.setValueAtTime(880, t0);
+      o.frequency.exponentialRampToValueAtTime(1320, t0+0.10);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.25, t0+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0+0.18);
+      o.start(t0);
+      o.stop(t0+0.20);
+    }else{
+      o.type = "triangle";
+      o.frequency.setValueAtTime(220, t0);
+      o.frequency.exponentialRampToValueAtTime(140, t0+0.18);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.22, t0+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0+0.22);
+      o.start(t0);
+      o.stop(t0+0.24);
     }
-    function shuffle(arr){
-      for(let i = arr.length - 1; i > 0; i--){
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    }
+  }catch(e){}
+}
 
-    /***********************
-     * 泡泡颜色
-     ***********************/
-    function randomBubbleGradient(){
-      const h = randInt(0, 359);
-      const s = randInt(72, 92);
-      const l1 = randInt(54, 68);
-      const l2 = l1 - randInt(10, 16);
-      return `radial-gradient(circle at 30% 25%,
-        hsla(${h}, ${s}%, ${l1+18}%, 0.95),
-        hsla(${h}, ${s}%, ${l1}%, 0.95) 45%,
-        hsla(${h}, ${s}%, ${l2}%, 0.95) 78%,
-        hsla(${h}, ${s}%, ${l2-8}%, 0.95)
-      )`;
-    }
+function updateProgress(){
+  const total = WORDS.length;
+  const used = usedWordKeys.size;
+  const pct = Math.min(100, Math.round((used/total)*100));
+  progressEl.textContent = `词库进度：${pct}%`;
+}
 
-    /***********************
-     * 声音：WebAudio（离线）
-     ***********************/
-    let audioCtx = null;
-    function getAudio(){
-      if(!audioCtx){
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      return audioCtx;
-    }
-    function playTone({type="sine", freq=880, dur=0.12, gain=0.08}){
-      const ctx = getAudio();
-      const t = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
+function startTimer(){
+  clearInterval(timerId);
+  startTime = performance.now();
+  timerId = setInterval(()=>{
+    const s = (performance.now() - startTime)/1000;
+    timerEl.textContent = `用时：${s.toFixed(1)}s`;
+  }, 100);
+}
 
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, t);
+function stopTimer(){
+  clearInterval(timerId);
+  timerId = null;
+}
 
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(gain, t + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+function buildStage(){
+  msgEl.textContent = "";
+  firstPick = null;
+  lock = false;
+  gridEl.innerHTML = "";
 
-      osc.connect(g);
-      g.connect(ctx.destination);
+  levelInfoEl.textContent = `关卡：${stage}`;
 
-      osc.start(t);
-      osc.stop(t + dur + 0.02);
-    }
-    function soundSuccess(){
-      playTone({type:"triangle", freq: 880, dur: 0.10, gain: 0.08});
-      setTimeout(()=> playTone({type:"triangle", freq: 1320, dur: 0.12, gain: 0.08}), 90);
-    }
-    function soundFail(){
-      playTone({type:"sawtooth", freq: 220, dur: 0.18, gain: 0.06});
-      setTimeout(()=> playTone({type:"sawtooth", freq: 170, dur: 0.18, gain: 0.05}), 80);
-    }
-    function soundHint(){
-      playTone({type:"sine", freq: 660, dur: 0.08, gain: 0.05});
-      setTimeout(()=> playTone({type:"sine", freq: 880, dur: 0.10, gain: 0.05}), 70);
-    }
+  // 允许使用的难度层级
+  const allowed = allowedLevelsForStage(stage);
+  const pool = WORDS.filter(w => allowed.includes(w.level) && !usedWordKeys.has(keyOfWord(w)));
 
-    /***********************
-     * 朗读：SpeechSynthesis（离线可用）
-     ***********************/
-    function speak(text){
-      if(!speakEnabled) return;
-      if(!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      const isZh = /[\u4e00-\u9fff]/.test(text);
-      u.lang = isZh ? "zh-CN" : "en-US";
-      u.rate = isZh ? 0.95 : 0.92;
-      u.pitch = 1.05;
-      u.volume = 1.0;
-      window.speechSynthesis.speak(u);
-    }
+  if(pool.length < PAIRS_PER_LEVEL){
+    // 词库用完或不足：提示通关
+    stopTimer();
+    msgEl.textContent = `你已通关全部关卡！本次总用时：${timerEl.textContent.replace("用时：","")}`;
+    nextBtn.textContent = "从头再玩";
+    nextBtn.dataset.mode = "restartAll";
+    return;
+  }
 
-    /***********************
-     * 主题 & 等级
-     ***********************/
-    function levelLabel(lv){
-      if(lv === 1) return "等级：1（Cambridge 1）";
-      if(lv === 2) return "等级：2（Cambridge 2）";
-      return "等级：3（Cambridge 3）";
-    }
-    function currentTheme(){
-      return THEMES[themeIndex % THEMES.length];
-    }
+  // 选 9 对
+  shuffle(pool);
+  const chosenPairs = pool.slice(0, PAIRS_PER_LEVEL);
 
-    function makeKey(w){
-      return `${w.level}::${w.theme}::${w.en.toLowerCase()}`;
-    }
+  // 标记为已用（跨关不重复）
+  chosenPairs.forEach(w => usedWordKeys.add(keyOfWord(w)));
+  updateProgress();
 
-    function getPool(level, themeId){
-      return WORD_BANK
-        .filter(w => w.level === level && w.theme === themeId)
-        .map(w => ({...w, key: makeKey(w)}));
-    }
+  // 生成 18 张卡：一半英文，一半中文
+  const cards = [];
+  chosenPairs.forEach((w, idx)=>{
+    const pairId = `p${stage}_${idx}_${Math.random().toString(16).slice(2)}`;
+    cards.push({ id: pairId+"_en", pairId, text: w.en, lang:"en" });
+    cards.push({ id: pairId+"_zh", pairId, text: w.zh, lang:"zh" });
+  });
 
-    function pickConceptsForRound(){
-      const th = currentTheme();
-      let pool = getPool(currentLevel, th.id);
-      let used = usedKeysByLevel[currentLevel];
-      let remaining = pool.filter(x => !used.has(x.key));
+  shuffle(cards);
+  currentCards = cards;
 
-      // 如果该主题在该等级词不够/用完：自动换下一个主题
-      let guard = 0;
-      while(remaining.length < PAIRS_PER_ROUND && guard < THEMES.length){
-        themeIndex += 1;
-        guard += 1;
-        const th2 = currentTheme();
-        pool = getPool(currentLevel, th2.id);
-        remaining = pool.filter(x => !used.has(x.key));
-      }
+  cards.forEach((c)=>{
+    const btn = document.createElement("button");
+    btn.className = "bubble";
+    btn.type = "button";
+    btn.dataset.id = c.id;
+    btn.dataset.pair = c.pairId;
+    btn.textContent = c.text;
+    btn.style.background = randomBubbleColor();
+    btn.addEventListener("click", ()=> onPick(btn, c));
+    gridEl.appendChild(btn);
+  });
 
-      // 如果整个等级都不够（比如主题都试完还不够）：升级等级/或循环重置
-      if(remaining.length < PAIRS_PER_ROUND){
-        if(currentLevel < 3){
-          currentLevel += 1;
-          themeIndex += 1; // 升级后也换个主题
-          // 新等级开始前清空其 used（可重复玩，但同等级内尽量不重复）
-          usedKeysByLevel[currentLevel] = usedKeysByLevel[currentLevel] || new Set();
-          used = usedKeysByLevel[currentLevel];
+  // 每关重新计时
+  startTimer();
+  nextBtn.textContent = "继续挑战";
+  nextBtn.dataset.mode = "next";
+}
 
-          pool = getPool(currentLevel, currentTheme().id);
-          remaining = pool.filter(x => !used.has(x.key));
+function clearHighlights(){
+  document.querySelectorAll(".bubble.highlight").forEach(el=>el.classList.remove("highlight"));
+}
 
-          // 仍不够则继续换主题
-          let g2 = 0;
-          while(remaining.length < PAIRS_PER_ROUND && g2 < THEMES.length){
-            themeIndex += 1;
-            g2 += 1;
-            pool = getPool(currentLevel, currentTheme().id);
-            remaining = pool.filter(x => !used.has(x.key));
-          }
-        } else {
-          // 全部等级都玩了一轮：从头循环
-          currentLevel = 1;
-          round = 1;
-          themeIndex = 0;
-          usedKeysByLevel = { 1:new Set(), 2:new Set(), 3:new Set() };
+function onPick(el, card){
+  // 让音效/朗读在用户手势后可用
+  if(audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(()=>{});
 
-          pool = getPool(currentLevel, currentTheme().id);
-          remaining = pool;
-        }
-      }
+  if(lock || el.classList.contains("matched")) return;
 
-      shuffle(remaining);
-      const chosen = remaining.slice(0, PAIRS_PER_ROUND);
-      chosen.forEach(c => usedKeysByLevel[currentLevel].add(c.key));
-      return chosen;
-    }
+  clearHighlights();
+  el.classList.add("highlight");
+  speak(card.text);
 
-    /***********************
-     * 计时
-     ***********************/
-    function resetTimer(){
-      if(timer) clearInterval(timer);
-      elapsed = 0;
-      timePill.textContent = `用时：0.0s`;
-      t0 = performance.now();
-      timer = setInterval(()=>{
-        elapsed = (performance.now() - t0) / 1000;
-        timePill.textContent = `用时：${elapsed.toFixed(1)}s`;
-      }, 100);
-    }
+  if(!firstPick){
+    firstPick = el;
+    return;
+  }
 
-    /***********************
-     * 计分规则（可自行改）
-     * - 成功：基础 50 分 + 连击加成（每连击 +10）
-     * - 失败：-10 分（最低不低于0），连击清零
-     * - 提示：-30 分（最低不低于0），连击清零
-     ***********************/
-    function addScore(n){
-      score = Math.max(0, score + n);
-      scorePill.textContent = `得分：${score}`;
-    }
-    function setCombo(n){
-      combo = n;
-      comboPill.textContent = `连击：${combo}`;
-    }
-    function incErrors(){
-      errors += 1;
-      errorPill.textContent = `错误：${errors}`;
-    }
-    function incHints(){
-      hintsUsed += 1;
-      hintPill.textContent = `提示：${hintsUsed}`;
-    }
+  // 第二次点击同一个
+  if(firstPick === el) return;
 
-    /***********************
-     * UI 更新
-     ***********************/
-    function updateTop(){
-      const th = currentTheme();
-      levelPill.textContent = levelLabel(currentLevel);
-      themePill.textContent = `主题：${th.en} ${th.zh}`;
-      roundPill.textContent = `关卡：${round}`;
-      const left = bubbles.filter(b => !b.matched).length;
-      leftPill.textContent = `剩余泡泡：${left}`;
-      scorePill.textContent = `得分：${score}`;
-      comboPill.textContent = `连击：${combo}`;
-      errorPill.textContent = `错误：${errors}`;
-      hintPill.textContent = `提示：${hintsUsed}`;
-    }
+  const aPair = firstPick.dataset.pair;
+  const bPair = el.dataset.pair;
 
-    function showResult(){
-      // 评星：综合用时/错误/提示
-      // 你也可以按孩子年龄调整阈值
-      let stars = 3;
-
-      if(hintsUsed > 0) stars -= 1;
-      if(errors >= 4) stars -= 1;
-      if(elapsed > 80) stars -= 1;
-
-      stars = Math.max(0, Math.min(3, stars));
-      starsLine.textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
-
-      resultStats1.textContent = `用时：${elapsed.toFixed(1)} 秒   |   得分：${score}`;
-      resultStats2.textContent = `错误次数：${errors}   |   提示次数：${hintsUsed}`;
-      resultStats3.textContent = `等级：${currentLevel}   |   主题：${currentTheme().en} ${currentTheme().zh}`;
-
-      resultBox.classList.add("show");
-    }
-
-    function hideResult(){
-      resultBox.classList.remove("show");
-    }
-
-    /***********************
-     * 渲染 & 交互
-     ***********************/
-    function buildRound(){
-      firstPick = null;
+  if(aPair === bPair){
+    // 成功
+    beep("success");
+    const a = firstPick;
+    const b = el;
+    lock = true;
+    setTimeout(()=>{
+      a.classList.remove("highlight");
+      b.classList.remove("highlight");
+      a.classList.add("matched");
+      b.classList.add("matched");
       lock = false;
-      roundCleared = false;
+      firstPick = null;
+      checkWin();
+    }, 180);
+  }else{
+    // 失败（保持原状）
+    beep("fail");
+    firstPick = null;
+  }
+}
 
-      nextBtn.disabled = true;
-      msgEl.textContent = "点击一个泡泡会朗读；连续点击两个泡泡尝试配对。";
-      hideResult();
+function checkWin(){
+  const left = document.querySelectorAll(".bubble:not(.matched)").length;
+  if(left === 0){
+    stopTimer();
+    const s = (performance.now() - startTime)/1000;
+    msgEl.textContent = `恭喜你挑战成功！本关用时：${s.toFixed(1)}s`;
+  }
+}
 
-      // 本关统计重置（也可以改成跨关累计）
-      score = 0;
-      combo = 0;
-      errors = 0;
-      hintsUsed = 0;
+nextBtn.addEventListener("click", ()=>{
+  const mode = nextBtn.dataset.mode || "next";
+  if(mode === "restartAll"){
+    // 从头再玩：清空已用词
+    usedWordKeys = new Set();
+    stage = 1;
+    updateProgress();
+    buildStage();
+    return;
+  }
+  // 正常下一关：必须先通关（泡泡全消）
+  const left = document.querySelectorAll(".bubble:not(.matched)").length;
+  if(left !== 0){
+    msgEl.textContent = "先把本关配对完成再继续挑战哦～";
+    return;
+  }
+  stage += 1;
+  buildStage();
+});
 
-      items = pickConceptsForRound();
+restartBtn.addEventListener("click", ()=>{
+  usedWordKeys = new Set();
+  stage = 1;
+  updateProgress();
+  buildStage();
+});
 
-      // 生成 18 个泡泡：每个概念英文+中文各一个
-      bubbles = [];
-      items.forEach((c, idx)=>{
-        const id = `${currentLevel}-${round}-${idx}-${c.en}`;
-        bubbles.push({ id, pairKey: id, text: c.en, lang: "en", matched:false, color: randomBubbleGradient() });
-        bubbles.push({ id, pairKey: id, text: c.zh, lang: "zh", matched:false, color: randomBubbleGradient() });
-      });
-
-      shuffle(bubbles);
-
-      // 渲染
-      gridEl.innerHTML = "";
-      bubbles.forEach((b, i)=>{
-        const div = document.createElement("div");
-        div.className = "bubble";
-        div.style.background = b.color;
-        div.dataset.index = String(i);
-
-        const span = document.createElement("span");
-        span.textContent = b.text;
-        div.appendChild(span);
-
-        div.addEventListener("click", onBubbleClick);
-        gridEl.appendChild(div);
-      });
-
-      updateTop();
-      resetTimer();
-    }
-
-    function clearSelectionUI(){
-      const els = gridEl.querySelectorAll(".bubble.selected");
-      els.forEach(el => el.classList.remove("selected"));
-    }
-    function clearHintUI(){
-      const els = gridEl.querySelectorAll(".bubble.hint");
-      els.forEach(el => el.classList.remove("hint"));
-    }
-
-    function markMatched(indexA, indexB){
-      bubbles[indexA].matched = true;
-      bubbles[indexB].matched = true;
-
-      const elA = gridEl.querySelector(`.bubble[data-index="${indexA}"]`);
-      const elB = gridEl.querySelector(`.bubble[data-index="${indexB}"]`);
-      if(elA) elA.classList.add("matched");
-      if(elB) elB.classList.add("matched");
-    }
-
-    function checkWin(){
-      const left = bubbles.filter(b => !b.matched).length;
-      updateTop();
-      if(left === 0){
-        if(timer) clearInterval(timer);
-        roundCleared = true;
-        msgEl.textContent = `🎉 恭喜你挑战成功！用时 ${elapsed.toFixed(1)} 秒。`;
-        nextBtn.disabled = false;
-        showResult();
-      }
-    }
-
-    function onBubbleClick(e){
-      if(lock || roundCleared) return;
-
-      clearHintUI();
-
-      const el = e.currentTarget;
-      const idx = Number(el.dataset.index);
-      const b = bubbles[idx];
-      if(b.matched) return;
-
-      // 高亮 + 朗读
-      clearSelectionUI();
-      el.classList.add("selected");
-      speak(b.text);
-
-      // 选第一个
-      if(!firstPick){
-        firstPick = { idx, pairKey: b.pairKey };
-        return;
-      }
-
-      // 点同一个：当作仍选第一个
-      if(firstPick.idx === idx){
-        return;
-      }
-
-      const secondPick = { idx, pairKey: b.pairKey };
-
-      // 匹配成功
-      if(firstPick.pairKey === secondPick.pairKey){
-        soundSuccess();
-
-        // 计分：基础50 + 连击加成
-        const gained = 50 + combo * 10;
-        addScore(gained);
-        setCombo(combo + 1);
-
-        markMatched(firstPick.idx, secondPick.idx);
-        firstPick = null;
-        clearSelectionUI();
-        checkWin();
-      } else {
-        // 不匹配：泡泡保持原状
-        soundFail();
-        lock = true;
-
-        incErrors();
-        addScore(-10);
-        setCombo(0);
-
-        const el1 = gridEl.querySelector(`.bubble[data-index="${firstPick.idx}"]`);
-        const el2 = gridEl.querySelector(`.bubble[data-index="${secondPick.idx}"]`);
-        if(el1) el1.classList.add("selected");
-        if(el2) el2.classList.add("selected");
-
-        setTimeout(()=>{
-          clearSelectionUI();
-          firstPick = null;
-          lock = false;
-        }, 520);
-      }
-    }
-
-    /***********************
-     * 提示（需要先选中一个泡泡）
-     * 效果：短暂高亮它的匹配泡泡（不直接消除）
-     * 代价：-30分 + 清零连击 + 提示次数+1
-     ***********************/
-    function useHint(){
-      if(lock || roundCleared) return;
-      if(!firstPick) {
-        msgEl.textContent = "先点选一个泡泡，再点“提示”哦～";
-        return;
-      }
-
-      // 扣分 + 统计
-      incHints();
-      addScore(-30);
-      setCombo(0);
-      soundHint();
-
-      const targetKey = firstPick.pairKey;
-      const matchIndex = bubbles.findIndex((b, i) => !b.matched && i !== firstPick.idx && b.pairKey === targetKey);
-      if(matchIndex === -1) return;
-
-      const elA = gridEl.querySelector(`.bubble[data-index="${firstPick.idx}"]`);
-      const elB = gridEl.querySelector(`.bubble[data-index="${matchIndex}"]`);
-
-      clearHintUI();
-      if(elA) elA.classList.add("hint");
-      if(elB) elB.classList.add("hint");
-
-      setTimeout(()=>{
-        clearHintUI();
-      }, 900);
-    }
-
-    /***********************
-     * 按钮
-     ***********************/
-    hintBtn.addEventListener("click", useHint);
-
-    nextBtn.addEventListener("click", ()=>{
-      round += 1;
-      themeIndex += 1; // 每关换主题
-      buildRound();
-    });
-
-    restartBtn.addEventListener("click", ()=>{
-      currentLevel = 1;
-      round = 1;
-      themeIndex = 0;
-      usedKeysByLevel = { 1:new Set(), 2:new Set(), 3:new Set() };
-      buildRound();
-    });
-
-    speakToggleBtn.addEventListener("click", ()=>{
-      speakEnabled = !speakEnabled;
-      speakToggleBtn.textContent = `朗读：${speakEnabled ? "开" : "关"}`;
-      if(!speakEnabled && ("speechSynthesis" in window)){
-        window.speechSynthesis.cancel();
-      }
-    });
-
-    // 解锁音频上下文（部分浏览器需要先交互）
-    document.addEventListener("pointerdown", ()=>{
-      try{
-        const ctx = getAudio();
-        if(ctx.state === "suspended") ctx.resume();
-      }catch(_){}
-    }, { once:false });
-
-    // 启动
-    buildRound();
-  </script>
+// 初始化
+updateProgress();
+buildStage();
+</script>
 </body>
 </html>
